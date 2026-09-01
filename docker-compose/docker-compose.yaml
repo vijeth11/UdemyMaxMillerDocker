@@ -1,0 +1,50 @@
+version: "3.8"
+name: goals-app
+services:
+  backend:
+    build: ./backend
+    container_name: goals-node
+    networks:
+      - goals-net
+    env_file:
+      - ./env/backend.env
+    volumes:
+      - logs:/app/logs
+      - ./backend:/app
+      - /app/node_modules
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mongodb
+  frontend:
+    build: ./frontend
+    container_name: goals-react
+    networks:
+      - goals-net
+    volumes:
+      - ./frontend/src:/app/src
+      - /app/node_modules
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+  mongodb:
+    image: mongo
+    container_name: mongo
+    networks:
+      - goals-net
+    # environment:
+    #   - MONGO_INITDB_ROOT_USERNAME=max
+    #   - MONGO_INITDB_ROOT_PASSWORD=secret
+    env_file:
+      - ./env/mongo.env
+    volumes:
+      - data:/data/db
+
+networks:
+  goals-net:
+    driver: bridge
+
+volumes:
+  data:
+  logs:
